@@ -39,7 +39,7 @@ return [
 
     'phone' => '+919872129628',           // used in tel: links
     'phone_display' => '+91 98721 29628', // shown to visitors
-    'email' => 'shreyadiwivedi@gmail.com',
+    'email' => '10xcart@snehal.info',     // shown to visitors (enquiries are emailed to lead_mail below)
     // Contact-form enquiries are emailed here (queued job: App\Jobs\SendLeadNotification)
     'lead_mail' => [
         'to' => ['shreyadiwivedi@gmail.com', 'shreya@snehal.info'],
