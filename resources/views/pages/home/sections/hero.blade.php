@@ -48,6 +48,7 @@
 <p class="form-note">No spam. We'll only use your details to contact you about your project.</p>
 </div>
 </form>
+<x-whatsapp-button class="btn-block">Chat on WhatsApp instead</x-whatsapp-button>
 </div>
 
 <div class="hero-copy">

@@ -261,6 +261,16 @@ button {
 	color: var(--primary);
 }
 
+.btn-whatsapp {
+	background: #fff;
+	color: #0b6b52;
+	border-color: #0b6b52;
+}
+
+.btn-whatsapp:hover {
+	background: #e9f7f1;
+}
+
 .btn-light {
 	background: #fff;
 	color: var(--ink);
@@ -904,6 +914,10 @@ main > section:not(.hero):not(.section-dark):not(.is-rendered) {
 .hero-quote .form-foot {
 	gap: 10px;
 	margin-top: 18px;
+}
+
+.hero-quote .quote-card > .btn-whatsapp {
+	margin-top: 12px;
 }
 
 @media (min-width: 480px) {
@@ -2918,6 +2932,18 @@ main > section:not(.hero):not(.section-dark):not(.is-rendered) {
 
 .mobile-cta .btn {
 	flex: 1;
+	padding-inline: 0.6rem;
+}
+
+/* Icon only, so all three buttons fit on small phones */
+.mobile-cta .btn-icon {
+	flex: 0 0 48px;
+}
+
+@media (max-width: 345px) {
+	.mobile-cta .btn-whatsapp .i {
+		display: none;
+	}
 }
 
 .mobile-cta.is-visible {
