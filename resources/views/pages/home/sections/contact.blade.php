@@ -10,11 +10,13 @@
 <ul class="contact-list">
 <li><a href="tel:{{ config('site.phone') }}"><span class="card-icon"><svg aria-hidden="true" class="i"><use href="#i-phone"></use></svg></span><span><small>Sales</small><strong>{{ config('site.phone_display') }}</strong></span></a></li>
 <li><a href="mailto:{{ config('site.email') }}"><span class="card-icon"><svg aria-hidden="true" class="i"><use href="#i-mail"></use></svg></span><span><small>Email</small><strong>{{ config('site.email') }}</strong></span></a></li>
+@foreach (config('site.socials') as $social)
+<li><a href="{{ $social['url'] }}" rel="noopener" target="_blank"><span class="card-icon"><svg aria-hidden="true" class="i i-fill"><use href="#{{ $social['icon'] }}"></use></svg></span><span><small>{{ $social['label'] }}</small><strong>{{ $social['handle'] }}</strong><span class="sr-only"> (opens in a new tab)</span></span></a></li>
+@endforeach
 {{-- Office address, hidden for now:
 <li><div><span class="card-icon"><svg aria-hidden="true" class="i"><use href="#i-pin"></use></svg></span><span><small>Office</small><strong>Office 101, Sample Business Park, Your City – 000000, India</strong></span></div></li>
 --}}
 </ul>
-<x-socials />
 </div>
 <div class="form-card reveal" style="--d:1">
 <h3 id="contact-form-title">Request your free demo</h3>

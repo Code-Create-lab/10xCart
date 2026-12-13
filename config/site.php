@@ -34,8 +34,8 @@ return [
         'retention_days' => 395,            // visitors inactive this long are deleted (13 months)
     ],
 
-    'phone' => '+919835358531',           // used in tel: links
-    'phone_display' => '+91 98353 58531', // shown to visitors
+    'phone' => '+919872129628',           // used in tel: links
+    'phone_display' => '+91 98721 29628', // shown to visitors
     'email' => 'shreyadiwivedi@gmail.com',
     // Contact-form enquiries are emailed here (queued job: App\Jobs\SendLeadNotification)
     'lead_mail' => [
@@ -46,9 +46,9 @@ return [
     // Sample office address: hidden for now (commented out in the footer and the home contact section)
     'address' => 'Sample Business Park, Your City – 000000, India',
 
-    // Social profile icons in the footer and the home contact section (icons: partials/icons.blade.php)
+    // Social profiles: icons in the footer, rows with the handle in the home contact section (icons: partials/icons.blade.php)
     'socials' => [
-        ['label' => 'Instagram', 'icon' => 'b-instagram', 'url' => 'https://www.instagram.com/10xcart'],
+        ['label' => 'Instagram', 'icon' => 'b-instagram', 'url' => 'https://www.instagram.com/10xcart', 'handle' => '@10xcart'],
     ],
 
     // Header menu: "label" on desktop, "mobile" in the mobile drawer

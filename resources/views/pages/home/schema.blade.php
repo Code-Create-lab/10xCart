@@ -24,7 +24,7 @@
    "slogan": "Ecommerce web development",
    "description": "10xCart is an ecommerce website and app development company in India. It builds and maintains online stores, Android and iOS apps, multi-vendor marketplaces, SaaS products and custom software for small businesses.",
    "email": "shreyadiwivedi@gmail.com",
-   "telephone": "+919835358531",
+   "telephone": "+919872129628",
    "sameAs": [
     "https://www.instagram.com/10xcart"
    ],
@@ -32,7 +32,7 @@
     {
      "@type": "ContactPoint",
      "contactType": "sales",
-     "telephone": "+919835358531",
+     "telephone": "+919872129628",
      "email": "shreyadiwivedi@gmail.com",
      "areaServed": "IN",
      "availableLanguage": [
@@ -340,7 +340,7 @@
    },
    "inLanguage": "en-IN",
    "datePublished": "2026-10-15",
-   "dateModified": "2026-11-06"
+   "dateModified": "2026-12-13"
   },
   {
    "@type": "FAQPage",
