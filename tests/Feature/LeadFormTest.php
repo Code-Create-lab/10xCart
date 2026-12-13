@@ -34,6 +34,7 @@ class LeadFormTest extends TestCase
             'sections' => ['services', 'pricing', 'top', 'unknown', 'faq', 'contact'],
             'pricing_mode' => 'multi',
             'quote_plan' => 'All in One',
+            'form' => 'contact',
             'timezone' => 'Asia/Calcutta',
             'language' => 'en-IN',
             'screen' => '412x915',
@@ -92,6 +93,7 @@ class LeadFormTest extends TestCase
             'sections' => 'pricing',
             'first_seen' => '1999-01-01T00:00:00Z',
             'quote_plan' => '<script>',
+            'form' => '<script>',
             'last_touch' => ['referrer' => 'not a url', 'click' => 'evil'],
         ])])->assertOk();
 
@@ -101,6 +103,37 @@ class LeadFormTest extends TestCase
         foreach (Queue::pushed(SendLeadNotification::class) as $job) {
             $this->assertSame([], array_diff(array_keys($job->lead['visitor']), ['device', 'os', 'browser', 'user_agent', 'language']));
         }
+    }
+
+    public function test_lead_from_the_quote_form_is_marked_as_such(): void
+    {
+        Queue::fake();
+
+        $this->postJson(route('lead.store'), $this->form + ['visitor' => $this->visitorJson(['form' => 'quote'])])
+            ->assertOk();
+
+        Queue::assertPushed(SendLeadNotification::class, fn ($job) => $job->lead['visitor']['form'] === 'Quote form (top of the page)');
+    }
+
+    public function test_plain_form_post_returns_to_the_quote_form_with_a_thank_you(): void
+    {
+        Queue::fake();
+
+        $response = $this->from(route('home'))->post(route('lead.store'), $this->form);
+
+        $response->assertRedirect(route('home').'#quote');
+        $this->assertDatabaseHas('leads', ['name' => 'Priya Mehta', 'phone' => '91234 56789']);
+        Queue::assertPushed(SendLeadNotification::class);
+        $this->followRedirects($response)->assertSee('Thank you! Your request has been sent');
+    }
+
+    public function test_csrf_token_route_gives_the_session_token_and_is_never_cached(): void
+    {
+        $response = $this->get(route('csrf-token'));
+
+        $response->assertOk();
+        $this->assertSame(session()->token(), $response->json('token'));
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
     }
 
     public function test_invalid_submission_is_rejected(): void
@@ -182,7 +215,7 @@ class LeadFormTest extends TestCase
         $text = $mail->summary->toText();
 
         foreach (['Priya Mehta', 'Nagpur, Maharashtra, India', 'How they found you', 'facebook / cpc', 'diwali-sale',
-            'Services → Pricing → FAQ → Contact form', 'Multi-vendor plans', '3 min 14 sec', 'SM-S911B',
+            'Services → Pricing → FAQ → Contact form', 'Multi-vendor plans', 'Contact form (bottom of the page)', '3 min 14 sec', 'SM-S911B',
             'https://wa.me/919123456789', 'tel:+919123456789', 'may be using a VPN'] as $expected) {
             $this->assertStringContainsString(e($expected), $html, "HTML is missing: {$expected}");
         }

@@ -9,7 +9,7 @@
     <div>
         <h1>Dashboard</h1>
         <span class="live">{{ $liveCount }} on the site now</span>
-        <span class="muted small">· visitors who accepted cookies only</span>
+        <span class="muted small">· “All visits” counts every visitor anonymously; the other figures only include visitors who accepted cookies</span>
     </div>
     <nav class="segmented" aria-label="Date range">
         @foreach (\App\Http\Controllers\Admin\DashboardController::RANGES as $key => [$label])

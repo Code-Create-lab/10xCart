@@ -421,7 +421,8 @@
 		}
 
 		var newCampaign = /[?&](utm_|gclid|gbraid|wbraid|fbclid|msclkid)/.test(location.search) && (!saved.last_touch || saved.last_touch.landing !== landing);
-		if (!saved.last_seen || now - saved.last_seen > NEW_VISIT_AFTER || newCampaign) {
+		var newVisit = !saved.last_seen || now - saved.last_seen > NEW_VISIT_AFTER || newCampaign;
+		if (newVisit) {
 			saved.visits = (saved.visits || 0) + 1;
 			saved.last_touch = currentTouch();
 			saved.first_touch = saved.first_touch || saved.last_touch;
@@ -433,6 +434,19 @@
 		try {
 			localStorage.setItem(KEY, JSON.stringify(saved));
 		} catch (e) {}
+
+		/* Visit counter: every new visit, with or without cookie consent (admin dashboard → "All visits").
+		   Only where the visit came from is sent; the server keeps a daily total per source, campaign, device type and
+		   landing page, with no IP address, cookie or ID (route "count" → app/Http/Controllers/VisitCountController.php). */
+		var countUrl = document.body.dataset.count;
+		if (newVisit && countUrl) {
+			var countBody = JSON.stringify({ touch: saved.last_touch });
+			try {
+				if (!navigator.sendBeacon || !navigator.sendBeacon(countUrl, new Blob([countBody], { type: "application/json" }))) {
+					fetch(countUrl, { method: "POST", body: countBody, headers: { "Content-Type": "application/json" }, keepalive: true }).catch(function () {});
+				}
+			} catch (e) {}
+		}
 
 		// Sections the visitor scrolled to, in order (counted when they cross the middle of the screen)
 		var viewed = [];
@@ -474,12 +488,13 @@
 			onSection: function (fn) {
 				onSection = fn;
 			},
-			snapshot: function () {
+			snapshot: function (form) {
 				var timezone = "";
 				try {
 					timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 				} catch (e) {}
 				return {
+					form: form || "",
 					page: location.href,
 					time_on_page: Math.round(performance.now() / 1000),
 					sections: viewed,
@@ -622,16 +637,31 @@
 				true
 			);
 
-			var leadForm = $("#lead-form");
-			if (leadForm) {
+			$$("form[data-lead-form]").forEach(function (leadForm) {
 				leadForm.addEventListener(
 					"input",
 					function () {
-						event("form_start", "Contact form");
+						event("form_start", leadForm.dataset.leadForm === "quote" ? "Quote form" : "Contact form");
 					},
 					{ once: true }
 				);
+			});
+		}
+
+		// Phones: the first screen is the headline and the quote form (pages/home/sections/hero.blade.php), so the
+		// banner waits until the visitor scrolls past it. Nothing is tracked before a choice is made either way.
+		function showBanner() {
+			var quoteHero = $(".hero-quote");
+			if (!quoteHero || !("IntersectionObserver" in window) || !window.matchMedia("(max-width: 639px)").matches) {
+				box.hidden = false;
+				return;
 			}
+			var heroObserver = new IntersectionObserver(function (entries) {
+				if (entries[0].isIntersecting) return;
+				heroObserver.disconnect();
+				if (!consent()) box.hidden = false;
+			});
+			heroObserver.observe(quoteHero);
 		}
 
 		function choose(value) {
@@ -657,15 +687,14 @@
 		});
 
 		if (consent() === "granted") start();
-		else if (!consent()) box.hidden = false;
+		else if (!consent()) showBanner();
 
 		return { event: event, flush: flush };
 	})();
 
-	/* ---------- Lead form (home page only) ---------- */
-	var form = $("#lead-form");
-	var statusEl = $("#form-status");
-
+	/* ---------- Lead forms (home page: quote form at the top, contact form at the bottom) ---------- */
+	// Both send to LeadController@store (data-endpoint) together with the visitor context. Their method/action also
+	// let a visitor who sends before this script has run get through (the page reloads with a thank-you).
 	function fieldWrap(input) {
 		return input.closest(".field");
 	}
@@ -681,84 +710,123 @@
 		input.removeAttribute("aria-invalid");
 		if (err) err.textContent = "";
 	}
+	// Same checks as app/Http/Requests/StoreLeadRequest.php. Both forms use the same field names.
 	function validate(input) {
 		var v = input.value.trim();
-		if (input.id === "f-name" && v.length < 2) return "Please enter your name.";
-		if (input.id === "f-phone" && v.replace(/\D/g, "").length < 10) return "Please enter a valid phone number (at least 10 digits).";
-		if (input.id === "f-email" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return "Please enter a valid email, e.g. name@business.com.";
-		if (input.id === "f-interest" && !v) return "Please choose what you're interested in.";
+		if (input.name === "name" && v.length < 2) return "Please enter your name.";
+		if (input.name === "phone" && (v.replace(/\D/g, "").length < 10 || !/^[0-9+()\-\s]{7,20}$/.test(v))) return "Please enter a valid phone number (at least 10 digits).";
+		if (input.name === "email" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return "Please enter a valid email, e.g. name@business.com.";
+		if (input.name === "interest" && !v) return "Please choose what you're interested in.";
 		return "";
 	}
-	var validated = form
-		? ["f-name", "f-phone", "f-email", "f-interest"].map(function (id) {
-				return document.getElementById(id);
-			})
-		: [];
-	validated.forEach(function (input) {
-		input.addEventListener("blur", function () {
-			var msg = validate(input);
-			if (msg) setError(input, msg);
-			else clearError(input);
-		});
-		input.addEventListener("input", function () {
-			if (fieldWrap(input).classList.contains("has-error") && !validate(input)) clearError(input);
-		});
-	});
 
-	function showStatus(type, msg) {
-		statusEl.className = "form-status is-" + type;
-		statusEl.textContent = msg;
+	// Sends a lead. A 419 means the page's CSRF token has expired: the page stayed open longer than the session in an
+	// older browser that sends no Sec-Fetch-Site header (e.g. iOS 15). Get a fresh token (route "csrf-token"), send once more.
+	function sendLead(form, data, isRetry) {
+		return fetch(form.dataset.endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } }).then(function (res) {
+			if (res.status !== 419 || isRetry || !form.dataset.token) return res;
+			return fetch(form.dataset.token, { headers: { Accept: "application/json" }, cache: "no-store" })
+				.then(function (tokenRes) {
+					return tokenRes.json();
+				})
+				.then(function (json) {
+					$$('input[name="_token"]').forEach(function (input) {
+						input.value = json.token;
+					});
+					data.set("_token", json.token);
+					return sendLead(form, data, true);
+				});
+		});
 	}
 
-	if (form) form.addEventListener("submit", function (e) {
-		e.preventDefault();
-		var firstInvalid = null;
-		validated.forEach(function (input) {
-			var msg = validate(input);
-			if (msg) {
-				setError(input, msg);
-				if (!firstInvalid) firstInvalid = input;
-			} else {
-				clearError(input);
-			}
-		});
-		if (firstInvalid) {
-			firstInvalid.focus();
-			return;
-		}
-
-		var data = new FormData(form);
+	$$("form[data-lead-form]").forEach(function (form) {
+		var statusEl = $(".form-status", form);
 		var submitBtn = $('button[type="submit"]', form);
-		var endpoint = form.dataset.endpoint;
+		var validated = $$('[name="name"], [name="phone"], [name="email"], [name="interest"]', form);
+		form.noValidate = true; // this script shows the errors; without it the browser checks the required fields
 
-		if (!endpoint) {
-			// No backend configured yet: hand the enquiry to the visitor's email app.
-			var lines = ["Name: " + data.get("name"), "Phone: " + data.get("phone"), "Email: " + (data.get("email") || "-"), "Interested in: " + data.get("interest"), "Plan: " + (data.get("plan") || "Help me choose"), "", data.get("message") || ""];
-			window.location.href = "mailto:" + form.dataset.mailto + "?subject=" + encodeURIComponent("Demo request: " + data.get("interest")) + "&body=" + encodeURIComponent(lines.join("\n"));
-			showStatus("success", "Opening your email app to send your request. If nothing happens, call us on " + form.dataset.phone + ".");
-			return;
+		function showStatus(type, msg) {
+			statusEl.className = "form-status is-" + type;
+			statusEl.textContent = msg;
 		}
 
-		data.append("visitor", JSON.stringify(visitor.snapshot()));
-		submitBtn.setAttribute("aria-busy", "true");
-		submitBtn.disabled = true;
-		fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } })
-			.then(function (res) {
-				if (!res.ok) throw new Error(res.status);
-				form.reset();
-				tracker.event("form_submit", data.get("interest"));
-				tracker.flush(false);
-				showStatus("success", "Thank you! Your request has been sent — our team will contact you shortly.");
-				// Google Ads conversion (gtag comes from partials/analytics.blade.php and is missing when tags are off)
-				if (form.dataset.conversion && window.gtag) gtag("event", "conversion", { send_to: form.dataset.conversion });
-			})
-			.catch(function () {
-				showStatus("error", "Sorry, something went wrong. Please try again or call us on " + form.dataset.phone + ".");
-			})
-			.then(function () {
-				submitBtn.removeAttribute("aria-busy");
-				submitBtn.disabled = false;
+		// The server's checks failed (422): show its messages on the fields
+		function showServerErrors(json) {
+			var errors = (json && json.errors) || {};
+			var firstInvalid = null;
+			Object.keys(errors).forEach(function (name) {
+				var input = form.elements[name];
+				if (input && input.id && document.getElementById(input.id + "-error")) {
+					setError(input, errors[name][0]);
+					firstInvalid = firstInvalid || input;
+				}
 			});
+			if (firstInvalid) firstInvalid.focus();
+			showStatus("error", "Please check the details above and try again.");
+		}
+
+		validated.forEach(function (input) {
+			input.addEventListener("blur", function () {
+				// Empty fields are flagged on submit, not while the visitor is still finding their way (e.g. scrolling on)
+				if (!input.value.trim() && !fieldWrap(input).classList.contains("has-error")) return;
+				var msg = validate(input);
+				if (msg) setError(input, msg);
+				else clearError(input);
+			});
+			input.addEventListener("input", function () {
+				if (fieldWrap(input).classList.contains("has-error") && !validate(input)) clearError(input);
+			});
+		});
+
+		form.addEventListener("submit", function (e) {
+			e.preventDefault();
+			var firstInvalid = null;
+			validated.forEach(function (input) {
+				var msg = validate(input);
+				if (msg) {
+					setError(input, msg);
+					if (!firstInvalid) firstInvalid = input;
+				} else {
+					clearError(input);
+				}
+			});
+			if (firstInvalid) {
+				firstInvalid.focus();
+				return;
+			}
+
+			var data = new FormData(form);
+
+			if (!form.dataset.endpoint) {
+				// No backend configured yet: hand the enquiry to the visitor's email app.
+				var lines = ["Name: " + data.get("name"), "Phone: " + data.get("phone"), "Email: " + (data.get("email") || "-"), "Interested in: " + data.get("interest"), "Plan: " + (data.get("plan") || "Help me choose"), "", data.get("message") || ""];
+				window.location.href = "mailto:" + form.dataset.mailto + "?subject=" + encodeURIComponent("Demo request: " + data.get("interest")) + "&body=" + encodeURIComponent(lines.join("\n"));
+				showStatus("success", "Opening your email app to send your request. If nothing happens, call us on " + form.dataset.phone + ".");
+				return;
+			}
+
+			data.append("visitor", JSON.stringify(visitor.snapshot(form.dataset.leadForm)));
+			submitBtn.setAttribute("aria-busy", "true");
+			submitBtn.disabled = true;
+			sendLead(form, data, false)
+				.then(function (res) {
+					if (res.status === 422) return res.json().then(showServerErrors);
+					if (!res.ok) throw new Error(res.status);
+					form.reset();
+					tracker.event("form_submit", data.get("interest"));
+					tracker.flush(false);
+					showStatus("success", "Thank you! Your request has been sent — our team will contact you shortly.");
+					// Google Ads conversion (gtag comes from partials/analytics.blade.php and is missing when tags are off)
+					if (form.dataset.conversion && window.gtag) gtag("event", "conversion", { send_to: form.dataset.conversion });
+				})
+				.catch(function () {
+					showStatus("error", "Sorry, something went wrong. Please try again or call us on " + form.dataset.phone + ".");
+				})
+				.then(function () {
+					submitBtn.removeAttribute("aria-busy");
+					submitBtn.disabled = false;
+				});
+		});
 	});
 
 	/* ---------- Mobile sticky CTA ---------- */

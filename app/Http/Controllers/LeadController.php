@@ -8,15 +8,16 @@ use App\Models\Lead;
 use App\Models\Visitor;
 use App\Support\Leads\VisitorContext;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
 
 class LeadController extends Controller
 {
     /**
-     * Handle the contact form: validate, save the lead, queue the admin email, reply instantly.
+     * Handle the quote and contact forms: validate, save the lead, queue the admin email, reply instantly.
      * Slow work (IP location lookup, SMTP) happens in the queued job.
      */
-    public function store(StoreLeadRequest $request): JsonResponse
+    public function store(StoreLeadRequest $request): JsonResponse|RedirectResponse
     {
         $lead = Lead::create($request->validated() + [
             'ref' => 'L'.now()->format('ymd').'-'.Str::upper(Str::random(4)),
@@ -32,6 +33,11 @@ class LeadController extends Controller
             'ip' => $lead->ip,
             'visitor' => $lead->context,
         ]);
+
+        // A plain form post (sent before 10xcart.js loaded, or without JavaScript): show the thanks in the quote form
+        if (! $request->expectsJson()) {
+            return back()->with('lead_sent', true)->withFragment('quote');
+        }
 
         return response()->json(['message' => 'Thank you! Your request has been sent.']);
     }

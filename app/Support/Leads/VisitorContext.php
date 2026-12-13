@@ -68,6 +68,11 @@ final class VisitorContext
                 default => null,
             },
             'quote_plan' => in_array($client['quote_plan'] ?? null, StoreLeadRequest::PLANS, true) ? $client['quote_plan'] : null,
+            'form' => match ($client['form'] ?? null) {
+                'quote' => 'Quote form (top of the page)',
+                'contact' => 'Contact form (bottom of the page)',
+                default => null,
+            },
             'visits' => self::int($client['visits'] ?? null),
             'first_seen' => self::date($client['first_seen'] ?? null),
             'first_touch' => self::touch($client['first_touch'] ?? null),

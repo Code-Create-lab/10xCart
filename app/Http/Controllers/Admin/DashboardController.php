@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Lead;
 use App\Models\Visit;
+use App\Models\VisitCount;
 use App\Models\Visitor;
 use App\Models\VisitorEvent;
 use Illuminate\Database\Eloquent\Builder;
@@ -33,10 +34,13 @@ class DashboardController extends Controller
         $visitCount = (clone $visits)->count();
         $visitorCount = (clone $visits)->distinct()->count('visitor_id');
         $leadCount = Lead::where('created_at', '>=', $from)->count();
+        // Anonymous daily totals: every visitor, also those who never answered the cookie banner
+        $allVisits = VisitCount::where('date', '>=', $from->copy()->setTimezone($timezone)->toDateString());
 
         return view('admin.dashboard', [
             'range' => $range,
             'stats' => [
+                'All visits' => number_format((clone $allVisits)->sum('visits')),
                 'Visitors' => number_format($visitorCount),
                 'New visitors' => number_format(Visitor::where('first_seen_at', '>=', $from)->count()),
                 'Visits' => number_format($visitCount),
@@ -48,6 +52,9 @@ class DashboardController extends Controller
             'liveCount' => Visit::where('last_activity_at', '>=', now()->subMinutes(5))->count(),
             'chart' => $this->chart($range, $from, $timezone),
             'tops' => [
+                'All visits: sources' => $this->top(clone $allVisits, 'source', total: 'sum(visits)'),
+                'All visits: campaigns' => $this->top((clone $allVisits)->where('campaign', '!=', ''), 'campaign', total: 'sum(visits)'),
+                'All visits: devices' => $this->top(clone $allVisits, 'device', total: 'sum(visits)'),
                 'Sources' => $this->top(clone $visits, 'source'),
                 'Campaigns' => $this->top((clone $visits)->whereNotNull('utm_campaign'), 'utm_campaign'),
                 'Cities' => $this->top((clone $visitorsInRange)->whereNotNull('city'), 'city'),
@@ -93,11 +100,14 @@ class DashboardController extends Controller
         return $bars;
     }
 
-    /** @return array<string, int> label => count, most common first */
-    private function top(Builder $query, string $column, int $limit = 8): array
+    /**
+     * @param  string  $total  SQL aggregate per label: count(*) for rows, sum(visits) for the anonymous visit totals
+     * @return array<string, int> label => total, most common first
+     */
+    private function top(Builder $query, string $column, int $limit = 8, string $total = 'count(*)'): array
     {
         return $query->toBase()
-            ->selectRaw("{$column} as label, count(*) as total")
+            ->selectRaw("{$column} as label, {$total} as total")
             ->groupBy($column)
             ->orderByDesc('total')
             ->limit($limit)

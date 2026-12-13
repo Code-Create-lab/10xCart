@@ -14,7 +14,7 @@
 </nav>
 <div class="nav-actions">
 <a class="nav-phone" href="tel:{{ config('site.phone') }}"><svg aria-hidden="true" class="i"><use href="#i-phone"></use></svg>{{ config('site.phone_display') }}</a>
-<a class="btn btn-accent btn-sm" href="{{ $home }}#contact">Get free demo</a>
+<a class="btn btn-accent btn-sm" href="{{ $home }}#quote">Get a free quote</a>
 <button aria-controls="mobile-menu" aria-expanded="false" aria-label="Open menu" class="menu-toggle" id="menu-toggle" type="button">
 <svg aria-hidden="true" class="i i-open"><use href="#i-menu"></use></svg>
 <svg aria-hidden="true" class="i i-close"><use href="#i-x"></use></svg>
@@ -28,6 +28,6 @@
 <li><a href="{{ $home.$item['url'] }}">{{ $item['mobile'] }} <svg aria-hidden="true" class="i"><use href="#i-chevron-right"></use></svg></a></li>
 @endforeach
 </ul>
-<a class="btn btn-accent btn-block" href="{{ $home }}#contact">Get free demo <svg aria-hidden="true" class="i i-arrow"><use href="#i-arrow-right"></use></svg></a>
+<a class="btn btn-accent btn-block" href="{{ $home }}#quote">Get a free quote <svg aria-hidden="true" class="i i-arrow"><use href="#i-arrow-right"></use></svg></a>
 <a class="btn btn-ghost btn-block" href="tel:{{ config('site.phone') }}"><svg aria-hidden="true" class="i"><use href="#i-phone"></use></svg>Call sales: {{ config('site.phone_display') }}</a>
 </div>

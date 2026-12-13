@@ -45,7 +45,7 @@
         'grievance-officer' => 'Grievance Officer',
     ];
 @endphp
-<x-legal.page :toc="$toc" title="Privacy Policy" updated="2026-11-06">
+<x-legal.page :toc="$toc" title="Privacy Policy" updated="2026-12-13">
 <x-slot:intro>This policy explains what personal data 10xCart collects when you visit this website, contact us or work with us, why we collect it, who we share it with and the choices you have. It is governed by Indian law, including the Digital Personal Data Protection Act, 2023 (the “DPDP Act”) and the Information Technology Act, 2000.</x-slot:intro>
 
 <x-slot:summary title="The short version">
@@ -65,11 +65,11 @@
 <h2>{{ $toc['what-we-collect'] }}</h2>
 <h3>Information you give us</h3>
 <ul>
-<li><strong>Contact form:</strong> your name, phone number, email address, what you are interested in, the plan you picked (if any) and your message.</li>
+<li><strong>Quote and contact forms:</strong> your name, phone number, email address, what you are interested in, the plan you picked (if any) and your message.</li>
 <li><strong>Calls, email and WhatsApp:</strong> your phone number or email address and what you tell us.</li>
 <li><strong>When you become a client:</strong> your business and billing details (such as business name, address and GSTIN), the content for your store or app, and the access details you share so we can set it up, such as hosting, domain, app store or payment gateway logins.</li>
 </ul>
-<h3>Sent along with the contact form</h3>
+<h3>Sent along with the quote and contact forms</h3>
 <p>So we can reply with the right context, the form also sends:</p>
 <ul>
 <li>your IP address and the approximate location worked out from it (city, region, country and network);</li>
@@ -77,10 +77,10 @@
 <li>how you found us: the website that linked to us, campaign tags (such as <code>utm_source</code>) and the kind of ad you clicked, if any;</li>
 <li>the page you first landed on, how many times you have visited and which sections of the page you looked at.</li>
 </ul>
-<p>Your browser keeps these visit details in its local storage. They stay on your device and reach us only if you send the form.</p>
+<p>Your browser keeps these visit details in its local storage. They stay on your device and reach us only if you send a form, apart from the anonymous visit count described below.</p>
 <h3>Collected automatically</h3>
 <ul>
-<li><strong>On every visit:</strong> our server receives your IP address, browser details and the pages you request, so it can deliver the site, block spam and keep it secure. We also set the essential cookies listed below.</li>
+<li><strong>On every visit:</strong> our server receives your IP address, browser details and the pages you request, so it can deliver the site, block spam and keep it secure. We also set the essential cookies listed below. Each new visit is also added to an anonymous daily count of visits, grouped by where the visit came from (such as an Instagram ad, a Google search or a campaign tag), the type of device (phone, tablet or computer) and the page you landed on. The count keeps no IP address, cookie or ID, so it cannot be linked to you.</li>
 <li><strong>Only if you click “Accept” in the cookie banner:</strong> our own visitor analytics (a random visitor ID, the pages and sections you view, time on the page, how far you scroll, how you arrived, your device details, IP address and approximate location) and Google Analytics and Google Ads cookies.</li>
 </ul>
 <p>Before you choose, or if you choose “Only essential”, the Google tags on this site set no cookies. They send Google only limited signals, such as that a page was viewed, which Google uses for measurement in aggregate.</p>
@@ -93,6 +93,7 @@
 <li>To reply to your enquiry, give you a demo and send you a quote.</li>
 <li>To build, launch, maintain and support your store, apps or software.</li>
 <li>To send invoices and keep accounts and tax records.</li>
+<li>To count visits and see which ads and websites bring visitors, using only the anonymous daily count.</li>
 <li>To understand how visitors use this site and improve it (only with your consent).</li>
 <li>To measure our Google Ads and show our ads to people who have visited this site (only with your consent).</li>
 <li>To keep this site and our systems secure and to prevent spam and misuse.</li>
@@ -141,6 +142,7 @@
 <ul>
 <li><strong>Enquiries:</strong> as long as we need them to reply and follow up, and while you are a client. Ask us and we will delete them sooner, unless the law requires us to keep them.</li>
 <li><strong>Our visitor analytics:</strong> deleted automatically after {{ $visitorMonths }} months without a visit.</li>
+<li><strong>Anonymous visit counts:</strong> kept as daily totals, which contain no personal data.</li>
 <li><strong>Google Analytics data:</strong> kept for the retention period set in our Google Analytics account.</li>
 <li><strong>Client, billing and tax records:</strong> for as long as Indian tax and accounting laws require.</li>
 <li><strong>Access details you shared for a project:</strong> deleted when our work ends. We recommend you change those passwords after we hand over.</li>

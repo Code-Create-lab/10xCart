@@ -855,19 +855,95 @@ main > section:not(.hero):not(.section-dark):not(.is-rendered) {
 	background: var(--surface-2);
 }
 
-.hero-visual {
-	position: relative;
-	width: 100%;
-	max-width: 640px;
-	margin-inline: auto;
-	padding: 24px 28px 56px 0;
+/* Hero quote form (home): phones show heading → form → details; desktops put the form in a right-hand column */
+.hero-quote {
+	padding-top: calc(var(--header-h) + 20px);
 }
 
-.hero-visual .phone {
-	position: absolute;
-	right: 0;
-	bottom: 0;
-	width: clamp(112px, 27%, 176px);
+.hero-quote .hero-grid {
+	gap: 24px;
+}
+
+.hero-quote h1 {
+	font-size: clamp(1.75rem, 0.9rem + 3.9vw, 3.6rem);
+}
+
+.hero-quote h1 > .badge-pill {
+	margin-bottom: 1rem;
+}
+
+.hero-quote .hero-copy .lead {
+	margin: 0 0 1.5rem;
+}
+
+.hero-quote .check-list {
+	margin: 0 0 1.75rem;
+}
+
+/* .hero-quote prefix: these override the shared .form-card rules further down (Contact) */
+.hero-quote .quote-card {
+	scroll-margin-top: calc(var(--header-h) + 12px);
+	padding: 22px 18px;
+	border-color: var(--primary-100);
+	box-shadow: var(--shadow-lg);
+}
+
+.hero-quote .quote-card h2 {
+	font-size: clamp(1.3rem, 1.1rem + 0.6vw, 1.55rem);
+}
+
+.hero-quote .quote-card > p {
+	margin: 0.3rem 0 1.1rem;
+	font-size: 0.95rem;
+}
+
+.hero-quote .form-grid {
+	gap: 14px;
+}
+
+.hero-quote .form-foot {
+	gap: 10px;
+	margin-top: 18px;
+}
+
+@media (min-width: 480px) {
+	.hero-quote .form-grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+
+	.hero-quote .field-full {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (min-width: 1024px) {
+	.hero-quote {
+		padding-top: calc(var(--header-h) + 56px);
+	}
+
+	.hero-quote .hero-grid {
+		grid-template-columns: minmax(0, 1fr) minmax(380px, 460px);
+		grid-template-rows: auto 1fr;
+		grid-template-areas:
+			"heading form"
+			"copy form";
+		gap: 0 56px;
+		align-items: start;
+	}
+
+	.hero-quote .hero-heading {
+		grid-area: heading;
+	}
+
+	.hero-quote .hero-copy {
+		grid-area: copy;
+		padding-top: 1.5rem;
+	}
+
+	.hero-quote .quote-card {
+		grid-area: form;
+		padding: 32px;
+	}
 }
 
 .float-card {
@@ -919,17 +995,6 @@ main > section:not(.hero):not(.section-dark):not(.is-rendered) {
 	color: var(--primary);
 }
 
-.fc-1 {
-	top: 0;
-	left: -8px;
-}
-
-.fc-2 {
-	bottom: 14px;
-	left: 6%;
-	animation-delay: -3s;
-}
-
 @keyframes bob {
 	0%,
 	100% {
@@ -941,16 +1006,8 @@ main > section:not(.hero):not(.section-dark):not(.is-rendered) {
 }
 
 @media (max-width: 519px) {
-	.hero-visual {
-		padding: 28px 18px 48px 0;
-	}
-
 	.float-card {
 		padding: 0.55rem 0.7rem;
-	}
-
-	.fc-2 {
-		display: none;
 	}
 }
 
@@ -2969,4 +3026,34 @@ main > section:not(.hero):not(.section-dark):not(.is-rendered) {
 
 .cookie-consent .btn {
 	padding: 10px 18px;
+}
+
+/* Phones: a compact banner (10xcart.js shows it once the visitor scrolls past the hero, so the quote form stays clear) */
+@media (max-width: 639px) {
+	.cookie-consent {
+		left: 8px;
+		right: 8px;
+		bottom: calc(8px + env(safe-area-inset-bottom));
+		gap: 10px;
+		padding: 12px 14px;
+		font-size: 0.8125rem;
+		line-height: 1.45;
+	}
+
+	.cookie-consent-actions {
+		flex: 1 1 100%;
+		flex-wrap: nowrap;
+	}
+
+	.cookie-consent .btn {
+		flex: 1;
+		min-height: 42px;
+		padding: 8px 12px;
+		font-size: 0.9375rem;
+	}
+
+	/* Out of the way while the visitor types: phone keyboards push fixed elements up over the form fields */
+	body:has(form:focus-within) .cookie-consent {
+		display: none;
+	}
 }

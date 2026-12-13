@@ -17,11 +17,12 @@
 <x-socials />
 </div>
 <div class="form-card reveal" style="--d:1">
-<h3>Request your free demo</h3>
+<h3 id="contact-form-title">Request your free demo</h3>
 <p>Fields marked <span class="req">*</span> are required.</p>
 <!-- Submits to LeadController@store, which queues an email to the admins (config/site.php → lead_mail).
-     On success 10xcart.js reports a Google Ads conversion (config/site.php → ads_lead_conversion). -->
-<form data-conversion="{{ config('site.ads_lead_conversion') }}" data-endpoint="{{ route('lead.store') }}" data-mailto="{{ config('site.email') }}" data-phone="{{ config('site.phone_display') }}" id="lead-form" novalidate>
+     On success 10xcart.js reports a Google Ads conversion (config/site.php → ads_lead_conversion).
+     The quote form at the top of the page (sections/hero.blade.php) works the same way. -->
+<form action="{{ route('lead.store') }}" aria-labelledby="contact-form-title" data-conversion="{{ config('site.ads_lead_conversion') }}" data-endpoint="{{ route('lead.store') }}" data-lead-form="contact" data-mailto="{{ config('site.email') }}" data-phone="{{ config('site.phone_display') }}" data-token="{{ route('csrf-token') }}" id="lead-form" method="post">
 @csrf
 <div class="form-grid">
 <div class="field">
@@ -43,12 +44,9 @@
 <label for="f-interest">I'm interested in <span class="req" aria-hidden="true">*</span></label>
 <select id="f-interest" name="interest" required>
 <option value="">Select an option</option>
-<option>Single vendor store</option>
-<option>Multi-vendor marketplace</option>
-<option>SaaS product development</option>
-<option>Custom software / web app</option>
-<option>Mobile app development</option>
-<option>Not sure yet</option>
+@foreach (\App\Http\Requests\StoreLeadRequest::INTERESTS as $interest)
+<option>{{ $interest }}</option>
+@endforeach
 </select>
 <p class="field-error" id="f-interest-error" role="alert"></p>
 </div>

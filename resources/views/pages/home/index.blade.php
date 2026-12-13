@@ -37,10 +37,7 @@
 <!-- SEO:META:END -->
 @endsection
 
-{{-- Hero image (LCP) preload --}}
-@push('head')
-<link as="image" fetchpriority="high" href="{{ asset('media/10xcart/admin-dashboard-640.webp') }}" imagesizes="(min-width: 1024px) 540px, (min-width: 680px) 612px, calc(100vw - 50px)" imagesrcset="{{ asset('media/10xcart/admin-dashboard-640.webp') }} 640w, {{ asset('media/10xcart/admin-dashboard-960.webp') }} 960w, {{ asset('media/10xcart/admin-dashboard.webp') }} 1440w" rel="preload" type="image/webp"/>
-@endpush
+{{-- No image preload: the hero is text and the quote form, so the headline is the largest element of the first screen --}}
 
 @section('content')
     @include('pages.home.sections.hero')

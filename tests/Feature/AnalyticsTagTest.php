@@ -30,14 +30,15 @@ class AnalyticsTagTest extends TestCase
         $response->assertDontSee("gtag('config', '');", false);
     }
 
-    public function test_lead_form_carries_the_ads_conversion_label(): void
+    public function test_quote_and_contact_forms_carry_the_ads_conversion_label(): void
     {
         config(['site.ads_lead_conversion' => 'AW-987654321/TestLabel']);
 
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('<form data-conversion="AW-987654321/TestLabel"', false);
+        $response->assertSee('data-conversion="AW-987654321/TestLabel" data-endpoint="'.route('lead.store').'" data-lead-form="quote"', false);
+        $response->assertSee('data-conversion="AW-987654321/TestLabel" data-endpoint="'.route('lead.store').'" data-lead-form="contact"', false);
     }
 
     public function test_homepage_does_not_render_google_tag_when_both_ids_are_empty(): void

@@ -22,7 +22,8 @@
 @stack('styles')
 <script>document.documentElement.classList.add("js");</script>
 </head>
-<body>
+{{-- data-count: anonymous visit counter (10xcart.js → "Visit counter", admin dashboard → "All visits") --}}
+<body data-count="{{ route('count') }}">
 @include('partials.icons')
 
 <a class="skip-link" href="#main">Skip to main content</a>

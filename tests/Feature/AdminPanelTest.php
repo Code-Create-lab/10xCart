@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Models\Lead;
 use App\Models\User;
 use App\Models\Visit;
+use App\Models\VisitCount;
 use App\Models\Visitor;
 use App\Models\VisitorEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
@@ -64,6 +66,23 @@ class AdminPanelTest extends TestCase
             ->assertSee('Google Ads')
             ->assertSee('Nagpur')
             ->assertSee('Priya Mehta');
+    }
+
+    public function test_dashboard_counts_all_visits_including_visitors_without_cookie_consent(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-13 10:00:00', 'UTC'));
+        VisitCount::factory()->create(['source' => 'instagram / paid', 'campaign' => 'diwali', 'visits' => 17]);
+        VisitCount::factory()->create(['source' => 'Direct', 'device' => 'Desktop', 'visits' => 5]);
+        VisitCount::factory()->create(['date' => '2026-12-01', 'source' => 'Old source', 'visits' => 50]); // before the 7 days
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('admin.dashboard', ['range' => '7d']))
+            ->assertOk()
+            ->assertSeeInOrder(['<div class="label">All visits</div><div class="value">22</div>'], false)
+            ->assertSeeInOrder(['All visits: sources', 'instagram / paid', '17', 'Direct', '5'])
+            ->assertSeeInOrder(['All visits: campaigns', 'diwali', '17'])
+            ->assertSeeInOrder(['All visits: devices', 'Mobile', '17', 'Desktop', '5'])
+            ->assertDontSee('Old source');
     }
 
     public function test_visitor_page_shows_the_visit_timeline_and_leads(): void

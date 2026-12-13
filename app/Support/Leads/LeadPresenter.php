@@ -201,6 +201,7 @@ final class LeadPresenter
             ['Sections viewed', $sections ? implode(' → ', $sections) : null],
             ['Pricing viewed', in_array('Pricing', $sections, true) ? ($v['pricing_tab'] ?? 'Yes').' plans' : null],
             ['Clicked "Get a quote"', $v['quote_plan'] ?? null],
+            ['Form used', $v['form'] ?? null],
             ['Submitted from', isset($v['page']) ? $this->withoutQuery($v['page']) : null],
         ]);
     }
