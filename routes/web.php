@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LeadController as AdminLeadController;
 use App\Http\Controllers\Admin\VisitorController;
+use App\Http\Controllers\EngagementCountController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\TrackingController;
 use App\Http\Controllers\VisitCountController;
@@ -18,9 +19,8 @@ Route::view('/work', 'pages.work.index')->name('work');
 Route::view('/privacy-policy', 'pages.legal.privacy')->name('privacy');
 Route::view('/terms', 'pages.legal.terms')->name('terms');
 
-// Quote form (top of the home page) and contact form (max 5 submissions per minute per visitor)
+// Quote form (top of the home page) and contact form
 Route::post('/contact', [LeadController::class, 'store'])
-    ->middleware('throttle:5,1')
     ->name('lead.store');
 
 // A fresh CSRF token for the lead forms. Current browsers pass Laravel's CSRF check through their Sec-Fetch-Site header,
@@ -32,14 +32,17 @@ Route::get('/csrf-token', fn () => response()->json(['token' => csrf_token()])->
 // Visitor tracking beacon: stores nothing unless analytics cookies were accepted
 // (CSRF-exempt in bootstrap/app.php because navigator.sendBeacon cannot send the token)
 Route::post('/t', [TrackingController::class, 'store'])
-    ->middleware('throttle:60,1')
     ->name('track');
 
 // Anonymous visit counter (admin dashboard → "All visits"): sent when a visit starts, with or without cookie
 // consent. Stores only daily totals, never an IP address, cookie or ID (CSRF-exempt like "t")
 Route::post('/c', [VisitCountController::class, 'store'])
-    ->middleware('throttle:30,1')
     ->name('count');
+
+// Anonymous engagement counter (admin dashboard → "All visits: scroll depth" etc.): scroll depth, sections, time on
+// the page and contact taps, with or without cookie consent. Stores only daily totals (CSRF-exempt like "t")
+Route::post('/e', [EngagementCountController::class, 'store'])
+    ->name('engagement');
 
 /*
 | Admin panel (/admin). Create a login with: php artisan admin:create you@example.com

@@ -12,8 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Beacons sent with navigator.sendBeacon, which cannot add the token: visitor tracking and the visit counter
-        $middleware->validateCsrfTokens(except: ['t', 'c']);
+        // Beacons sent with navigator.sendBeacon, which cannot add the token: visitor tracking and the anonymous counters
+        $middleware->validateCsrfTokens(except: ['t', 'c', 'e']);
         // The cookie banner (JavaScript) sets and reads the consent cookie, so it stays plain text
         $middleware->encryptCookies(except: ['10x_consent']);
         $middleware->redirectGuestsTo(fn () => route('admin.login'));

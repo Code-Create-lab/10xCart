@@ -1,6 +1,6 @@
 {{-- Cookie banner. "Accept" turns on Google Analytics/Ads cookies, the Meta Pixel (data-meta-pixel, only when
      config/site.php → meta_pixel_id is set) and the first-party visitor tracker (admin panel → Visitors);
-     "Only essential" keeps them all off. The choice is stored in the config('site.tracking.consent_cookie') cookie
+     "Only essential" keeps them all off (the anonymous daily totals, routes "count" and "engagement", run either way). The choice is stored in the config('site.tracking.consent_cookie') cookie
      for 180 days; "Cookie settings" in the footer reopens it.
      Behaviour: public/assets/js/10xcart.js → "Cookie consent + visitor tracking" and "Meta Pixel". --}}
 <div class="cookie-consent" id="cookie-consent" role="region" aria-label="Cookie consent" hidden

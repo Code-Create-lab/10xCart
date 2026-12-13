@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\EngagementCount;
 use App\Models\Lead;
 use App\Models\Visit;
 use App\Models\VisitCount;
@@ -35,7 +36,8 @@ class DashboardController extends Controller
         $visitorCount = (clone $visits)->distinct()->count('visitor_id');
         $leadCount = Lead::where('created_at', '>=', $from)->count();
         // Anonymous daily totals: every visitor, also those who never answered the cookie banner
-        $allVisits = VisitCount::where('date', '>=', $from->copy()->setTimezone($timezone)->toDateString());
+        $fromDate = $from->copy()->setTimezone($timezone)->toDateString();
+        $allVisits = VisitCount::where('date', '>=', $fromDate);
 
         return view('admin.dashboard', [
             'range' => $range,
@@ -55,6 +57,10 @@ class DashboardController extends Controller
                 'All visits: sources' => $this->top(clone $allVisits, 'source', total: 'sum(visits)'),
                 'All visits: campaigns' => $this->top((clone $allVisits)->where('campaign', '!=', ''), 'campaign', total: 'sum(visits)'),
                 'All visits: devices' => $this->top(clone $allVisits, 'device', total: 'sum(visits)'),
+                'All visits: scroll depth' => $this->engagement('scroll', $fromDate),
+                'All visits: sections reached' => $this->engagement('section', $fromDate),
+                'All visits: time on page' => $this->engagement('time', $fromDate),
+                'All visits: actions' => $this->engagement('action', $fromDate),
                 'Sources' => $this->top(clone $visits, 'source'),
                 'Campaigns' => $this->top((clone $visits)->whereNotNull('utm_campaign'), 'utm_campaign'),
                 'Cities' => $this->top((clone $visitorsInRange)->whereNotNull('city'), 'city'),
@@ -114,6 +120,25 @@ class DashboardController extends Controller
             ->pluck('total', 'label')
             ->map(fn ($total) => (int) $total)
             ->all();
+    }
+
+    /**
+     * Anonymous totals of one metric, in the order visitors reach the steps.
+     *
+     * @return array<string, int> label => visits
+     */
+    private function engagement(string $metric, string $fromDate): array
+    {
+        $totals = $this->top(EngagementCount::where('metric', $metric)->where('date', '>=', $fromDate), 'step', 20, 'sum(visits)');
+        $rows = [];
+
+        foreach (EngagementCount::STEPS[$metric] as $step => $label) {
+            if (isset($totals[$step])) {
+                $rows[$label] = $totals[$step];
+            }
+        }
+
+        return $rows;
     }
 
     private function duration(int $seconds): string

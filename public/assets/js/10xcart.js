@@ -428,6 +428,7 @@
 			saved.first_touch = saved.first_touch || saved.last_touch;
 			saved.first_seen = saved.first_seen || saved.last_touch.at;
 			saved.visit_id = "";
+			saved.counted = []; // steps this visit was already counted for ("Engagement counter")
 		}
 		saved.visit_id = saved.visit_id || Math.random().toString(36).slice(2, 10) + now.toString(36); // groups this visit's tracking events
 		saved.last_seen = now;
@@ -448,6 +449,87 @@
 			} catch (e) {}
 		}
 
+		/* Engagement counter: how far visits get, with or without cookie consent (admin dashboard → "All visits: scroll
+		   depth" etc.). Each step is sent once per visit, without anything that identifies the visitor or the visit;
+		   the server keeps only daily totals (route "engagement" → app/Http/Controllers/EngagementCountController.php,
+		   steps: app/Models/EngagementCount.php). */
+		var engagementUrl = document.body.dataset.engagement;
+		var steps = []; // waiting to be sent
+		var stepsTimer = 0;
+		saved.counted = saved.counted || [];
+
+		function sendSteps() {
+			clearTimeout(stepsTimer);
+			stepsTimer = 0;
+			if (!steps.length) return;
+			var body = JSON.stringify({ steps: steps });
+			steps = [];
+			try {
+				if (!navigator.sendBeacon || !navigator.sendBeacon(engagementUrl, new Blob([body], { type: "application/json" }))) {
+					fetch(engagementUrl, { method: "POST", body: body, headers: { "Content-Type": "application/json" }, keepalive: true }).catch(function () {});
+				}
+			} catch (e) {}
+		}
+
+		function countStep(metric, step) {
+			var key = metric + ":" + step;
+			if (!engagementUrl || saved.counted.indexOf(key) !== -1) return;
+			saved.counted.push(key);
+			try {
+				localStorage.setItem(KEY, JSON.stringify(saved));
+			} catch (e) {}
+			steps.push([metric, String(step)]);
+			// Grouped for a few seconds; in-app browsers (Instagram) may close without warning, so not for long
+			if (!stepsTimer) stepsTimer = setTimeout(sendSteps, 4000);
+		}
+
+		addEventListener(
+			"scroll",
+			function () {
+				var height = document.documentElement.scrollHeight - innerHeight;
+				if (height <= 0) return;
+				var percent = Math.round((scrollY / height) * 100);
+				[25, 50, 75, 100].forEach(function (depth) {
+					if (percent >= depth) countStep("scroll", depth);
+				});
+			},
+			{ passive: true }
+		);
+
+		var visibleSeconds = 0;
+		setInterval(function () {
+			if (document.hidden) return;
+			visibleSeconds++;
+			if ([10, 30, 60, 180].indexOf(visibleSeconds) !== -1) countStep("time", visibleSeconds);
+		}, 1000);
+
+		document.addEventListener(
+			"click",
+			function (e) {
+				var link = e.target.closest && e.target.closest("a[href]");
+				var href = link ? link.getAttribute("href") : "";
+				if (/^tel:/.test(href)) countStep("action", "phone");
+				else if (/^mailto:/.test(href)) countStep("action", "email");
+				else if (/wa\.me|whatsapp/i.test(href)) countStep("action", "whatsapp");
+			},
+			true
+		);
+
+		$$("form[data-lead-form]").forEach(function (leadForm) {
+			leadForm.addEventListener(
+				"input",
+				function () {
+					countStep("action", leadForm.dataset.leadForm === "quote" ? "quote_form" : "contact_form");
+				},
+				{ once: true }
+			);
+		});
+
+		document.addEventListener("visibilitychange", function () {
+			if (document.hidden) sendSteps();
+		});
+		addEventListener("pagehide", sendSteps);
+
 		// Sections the visitor scrolled to, in order (counted when they cross the middle of the screen)
 		var viewed = [];
 		var onSection = null; // set by the visitor tracker after cookie consent
@@ -457,6 +539,7 @@
 					entries.forEach(function (entry) {
 						if (!entry.isIntersecting || viewed.indexOf(entry.target.id) !== -1) return;
 						viewed.push(entry.target.id);
+						countStep("section", entry.target.id);
 						if (onSection) onSection(entry.target.id);
 					});
 				},
@@ -514,7 +597,7 @@
 	})();
 
 	/* ---------- Cookie consent + visitor tracking ---------- */
-	// Nothing below runs until the visitor clicks "Accept" (partials/cookie-consent.blade.php).
+	// Apart from the banner, nothing below runs until the visitor clicks "Accept" (partials/cookie-consent.blade.php).
 	// Then page views, sections reached, clicks, scroll depth and engaged time are sent in small
 	// batches to the site's own server (route "track" → app/Support/Tracking/RecordTracking.php)
 	// and shown in the admin panel under Visitors. Google tags switch to "granted" and the Meta Pixel loads at the same time.
@@ -681,7 +764,7 @@
 		}
 
 		// Phones: the first screen is the headline and the quote form (pages/home/sections/hero.blade.php), so the
-		// banner waits until the visitor scrolls past it. Nothing is tracked before a choice is made either way.
+		// banner waits until the visitor scrolls past it. Only the anonymous counters above run before a choice is made.
 		function showBanner() {
 			var quoteHero = $(".hero-quote");
 			if (!quoteHero || !("IntersectionObserver" in window) || !window.matchMedia("(max-width: 639px)").matches) {

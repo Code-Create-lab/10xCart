@@ -2,7 +2,7 @@
 
 {{-- Privacy policy. Keep it in step with what the site does: cookies (config/site.php → tracking, config/session.php),
      the contact form (LeadController, Support/Leads/VisitorContext), IP location (Support/Leads/IpLocation), the
-     Google tags (partials/analytics.blade.php) and the Meta Pixel (10xcart.js → metaPixel).
+     anonymous counts (VisitCountController, EngagementCountController), the Google tags (partials/analytics.blade.php) and the Meta Pixel (10xcart.js → metaPixel).
      Business details: config/site.php → company. --}}
 @section('seo')
 <title>Privacy Policy | 10xCart</title>
@@ -78,10 +78,10 @@
 <li>how you found us: the website that linked to us, campaign tags (such as <code>utm_source</code>) and the kind of ad you clicked, if any;</li>
 <li>the page you first landed on, how many times you have visited and which sections of the page you looked at.</li>
 </ul>
-<p>Your browser keeps these visit details in its local storage. They stay on your device and reach us only if you send a form, apart from the anonymous visit count described below.</p>
+<p>Your browser keeps these visit details in its local storage. They stay on your device and reach us only if you send a form, apart from the anonymous counts described below.</p>
 <h3>Collected automatically</h3>
 <ul>
-<li><strong>On every visit:</strong> our server receives your IP address, browser details and the pages you request, so it can deliver the site, block spam and keep it secure. We also set the essential cookies listed below. Each new visit is also added to an anonymous daily count of visits, grouped by where the visit came from (such as an Instagram ad, a Google search or a campaign tag), the type of device (phone, tablet or computer) and the page you landed on. The count keeps no IP address, cookie or ID, so it cannot be linked to you.</li>
+<li><strong>On every visit:</strong> our server receives your IP address, browser details and the pages you request, so it can deliver the site, block spam and keep it secure. We also set the essential cookies listed below. Each new visit is also added to an anonymous daily count of visits, grouped by where the visit came from (such as an Instagram ad, a Google search or a campaign tag), the type of device (phone, tablet or computer) and the page you landed on. We also keep anonymous daily totals of how many visits scrolled a quarter, half, three quarters or all of the way down a page, reached each section, stayed for a set time (such as 30 seconds), started a form, or tapped our WhatsApp, phone or email links. These counts keep no IP address, cookie or ID, and never what you type, so they cannot be linked to you. They are made whichever cookie choice you pick.</li>
 <li><strong>Only if you click “Accept” in the cookie banner:</strong> our own visitor analytics (a random visitor ID, the pages and sections you view, time on the page, how far you scroll, how you arrived, your device details, IP address and approximate location), Google Analytics and Google Ads cookies, and the Meta Pixel, which tells Meta (Instagram and Facebook) which of our pages you viewed and whether you sent an enquiry or tapped to call, email or message us, so we can measure our ads.</li>
 </ul>
 <p>Before you choose, or if you choose “Only essential”, the Google tags on this site set no cookies. They send Google only limited signals, such as that a page was viewed, which Google uses for measurement in aggregate. The Meta Pixel is not loaded at all until you accept.</p>
@@ -94,8 +94,8 @@
 <li>To reply to your enquiry, give you a demo and send you a quote.</li>
 <li>To build, launch, maintain and support your store, apps or software.</li>
 <li>To send invoices and keep accounts and tax records.</li>
-<li>To count visits and see which ads and websites bring visitors, using only the anonymous daily count.</li>
-<li>To understand how visitors use this site and improve it (only with your consent).</li>
+<li>To count visits and see which ads and websites bring visitors, and how far visitors get on our pages, using only the anonymous daily counts.</li>
+<li>To understand in more detail how individual visitors use this site and improve it (only with your consent).</li>
 <li>To measure our Google, Instagram and Facebook ads and show our ads to people who have visited this site (only with your consent).</li>
 <li>To keep this site and our systems secure and to prevent spam and misuse.</li>
 <li>To meet our legal obligations and answer lawful requests from authorities.</li>
@@ -132,7 +132,7 @@
 <tr><td><code>_ga</code>, <code>_ga_*</code></td><td>Google Analytics: counts visits and shows how the site is used</td><td>2 years</td><td>Analytics, after “Accept”</td></tr>
 <tr><td><code>_gcl_au</code></td><td>Google Ads: counts enquiries that came from our ads</td><td>90 days</td><td>Advertising, after “Accept”</td></tr>
 <tr><td><code>_fbp</code>, <code>_fbc</code></td><td>Meta Pixel: counts visits and enquiries that came from our Instagram and Facebook ads</td><td>90 days</td><td>Advertising, after “Accept”</td></tr>
-<tr><td><code>10xcart.visitor</code></td><td>How you found us; sent to us only with the contact form</td><td>Until you clear your browser data</td><td>Local storage</td></tr>
+<tr><td><code>10xcart.visitor</code></td><td>How you found us, sent to us with the quote and contact forms, and which anonymous counts this visit was already added to, so it is counted once</td><td>Until you clear your browser data</td><td>Local storage</td></tr>
 </tbody>
 </table>
 </div>
@@ -144,7 +144,7 @@
 <ul>
 <li><strong>Enquiries:</strong> as long as we need them to reply and follow up, and while you are a client. Ask us and we will delete them sooner, unless the law requires us to keep them.</li>
 <li><strong>Our visitor analytics:</strong> deleted automatically after {{ $visitorMonths }} months without a visit.</li>
-<li><strong>Anonymous visit counts:</strong> kept as daily totals, which contain no personal data.</li>
+<li><strong>Anonymous visit and engagement counts:</strong> kept as daily totals, which contain no personal data.</li>
 <li><strong>Google Analytics data:</strong> kept for the retention period set in our Google Analytics account.</li>
 <li><strong>Meta Pixel data:</strong> kept by Meta under its own data policy.</li>
 <li><strong>Client, billing and tax records:</strong> for as long as Indian tax and accounting laws require.</li>
