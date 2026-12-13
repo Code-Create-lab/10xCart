@@ -25,6 +25,9 @@ return [
 
     // Google Ads conversion reported when the contact form is sent (empty = not reported)
     'ads_lead_conversion' => env('GOOGLE_ADS_LEAD_CONVERSION', 'AW-333404538/8ZMECJrS598YEPqy_Z4B'),
+    // Meta Pixel ID for Instagram and Facebook ads (empty = pixel disabled). Loads only after "Accept" in the cookie
+    // banner, then reports PageView, Lead (a lead form was sent) and Contact (phone, email or WhatsApp link tapped).
+    'meta_pixel_id' => env('META_PIXEL_ID', ''),
 
     // First-party visitor tracking (admin panel → Visitors). Runs only after the visitor
     // clicks "Accept" in the cookie banner (resources/views/partials/cookie-consent.blade.php).

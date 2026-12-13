@@ -1,8 +1,9 @@
 @extends('layouts.app')
 
 {{-- Privacy policy. Keep it in step with what the site does: cookies (config/site.php → tracking, config/session.php),
-     the contact form (LeadController, Support/Leads/VisitorContext), IP location (Support/Leads/IpLocation) and the
-     Google tags (partials/analytics.blade.php). Business details: config/site.php → company. --}}
+     the contact form (LeadController, Support/Leads/VisitorContext), IP location (Support/Leads/IpLocation), the
+     Google tags (partials/analytics.blade.php) and the Meta Pixel (10xcart.js → metaPixel).
+     Business details: config/site.php → company. --}}
 @section('seo')
 <title>Privacy Policy | 10xCart</title>
 <meta content="How 10xCart collects, uses and protects personal data from our website, contact form and client projects, the cookies we use and your DPDP Act rights." name="description"/>
@@ -81,9 +82,9 @@
 <h3>Collected automatically</h3>
 <ul>
 <li><strong>On every visit:</strong> our server receives your IP address, browser details and the pages you request, so it can deliver the site, block spam and keep it secure. We also set the essential cookies listed below. Each new visit is also added to an anonymous daily count of visits, grouped by where the visit came from (such as an Instagram ad, a Google search or a campaign tag), the type of device (phone, tablet or computer) and the page you landed on. The count keeps no IP address, cookie or ID, so it cannot be linked to you.</li>
-<li><strong>Only if you click “Accept” in the cookie banner:</strong> our own visitor analytics (a random visitor ID, the pages and sections you view, time on the page, how far you scroll, how you arrived, your device details, IP address and approximate location) and Google Analytics and Google Ads cookies.</li>
+<li><strong>Only if you click “Accept” in the cookie banner:</strong> our own visitor analytics (a random visitor ID, the pages and sections you view, time on the page, how far you scroll, how you arrived, your device details, IP address and approximate location), Google Analytics and Google Ads cookies, and the Meta Pixel, which tells Meta (Instagram and Facebook) which of our pages you viewed and whether you sent an enquiry or tapped to call, email or message us, so we can measure our ads.</li>
 </ul>
-<p>Before you choose, or if you choose “Only essential”, the Google tags on this site set no cookies. They send Google only limited signals, such as that a page was viewed, which Google uses for measurement in aggregate.</p>
+<p>Before you choose, or if you choose “Only essential”, the Google tags on this site set no cookies. They send Google only limited signals, such as that a page was viewed, which Google uses for measurement in aggregate. The Meta Pixel is not loaded at all until you accept.</p>
 <p>We don't collect payment card details on this website, and we don't ask for sensitive data such as health or biometric information.</p>
 </section>
 
@@ -95,7 +96,7 @@
 <li>To send invoices and keep accounts and tax records.</li>
 <li>To count visits and see which ads and websites bring visitors, using only the anonymous daily count.</li>
 <li>To understand how visitors use this site and improve it (only with your consent).</li>
-<li>To measure our Google Ads and show our ads to people who have visited this site (only with your consent).</li>
+<li>To measure our Google, Instagram and Facebook ads and show our ads to people who have visited this site (only with your consent).</li>
 <li>To keep this site and our systems secure and to prevent spam and misuse.</li>
 <li>To meet our legal obligations and answer lawful requests from authorities.</li>
 </ul>
@@ -107,7 +108,7 @@
 <p>We share personal data only when it is needed, and only with:</p>
 <ul>
 <li><strong>Our team:</strong> the people who reply to you or work on your project.</li>
-<li><strong>Service providers that process data for us:</strong> our website hosting and email providers (each enquiry is emailed to our team), Google (Analytics and Ads, only with your consent), the IP location services ipapi.co and ipwho.is (we send them an IP address to find its approximate location) and WhatsApp, if you choose to message us there.</li>
+<li><strong>Service providers that process data for us:</strong> our website hosting and email providers (each enquiry is emailed to our team), Google (Analytics and Ads) and Meta (the Meta Pixel for our Instagram and Facebook ads), both only with your consent, the IP location services ipapi.co and ipwho.is (we send them an IP address to find its approximate location) and WhatsApp, if you choose to message us there.</li>
 <li><strong>Services used for your project, on your instructions:</strong> for example your hosting provider, Google Play, the Apple App Store and the payment gateways and shipping partners you choose.</li>
 <li><strong>Authorities,</strong> when the law requires it, or to protect our rights, our clients or someone's safety.</li>
 <li><strong>A new owner,</strong> if our business is merged or sold. They must keep protecting your data as this policy describes.</li>
@@ -130,11 +131,12 @@
 <tr><td><code>{{ config('site.tracking.visitor_cookie') }}</code></td><td>A random ID that links your visits in our own analytics</td><td>{{ $visitorMonths }} months</td><td>Analytics, after “Accept”</td></tr>
 <tr><td><code>_ga</code>, <code>_ga_*</code></td><td>Google Analytics: counts visits and shows how the site is used</td><td>2 years</td><td>Analytics, after “Accept”</td></tr>
 <tr><td><code>_gcl_au</code></td><td>Google Ads: counts enquiries that came from our ads</td><td>90 days</td><td>Advertising, after “Accept”</td></tr>
+<tr><td><code>_fbp</code>, <code>_fbc</code></td><td>Meta Pixel: counts visits and enquiries that came from our Instagram and Facebook ads</td><td>90 days</td><td>Advertising, after “Accept”</td></tr>
 <tr><td><code>10xcart.visitor</code></td><td>How you found us; sent to us only with the contact form</td><td>Until you clear your browser data</td><td>Local storage</td></tr>
 </tbody>
 </table>
 </div>
-<p>After you accept, Google may also set cookies on its own domains (such as doubleclick.net) to measure and personalise ads. To change your choice, open <a href="#cookie-consent">Cookie settings</a>, which is also at the bottom of every page. You can delete cookies and local storage in your browser settings at any time.</p>
+<p>After you accept, Google and Meta may also set cookies on their own domains (such as doubleclick.net and facebook.com) to measure and personalise ads. To change your choice, open <a href="#cookie-consent">Cookie settings</a>, which is also at the bottom of every page. You can delete cookies and local storage in your browser settings at any time.</p>
 </section>
 
 <section id="retention">
@@ -144,6 +146,7 @@
 <li><strong>Our visitor analytics:</strong> deleted automatically after {{ $visitorMonths }} months without a visit.</li>
 <li><strong>Anonymous visit counts:</strong> kept as daily totals, which contain no personal data.</li>
 <li><strong>Google Analytics data:</strong> kept for the retention period set in our Google Analytics account.</li>
+<li><strong>Meta Pixel data:</strong> kept by Meta under its own data policy.</li>
 <li><strong>Client, billing and tax records:</strong> for as long as Indian tax and accounting laws require.</li>
 <li><strong>Access details you shared for a project:</strong> deleted when our work ends. We recommend you change those passwords after we hand over.</li>
 </ul>
@@ -176,7 +179,7 @@
 
 <section id="outside-india">
 <h2>{{ $toc['outside-india'] }}</h2>
-<p>Some of our providers, such as Google and the IP location services, may process data on servers outside India. Indian law allows this except to countries the Government of India restricts, and we don't transfer personal data to those countries.</p>
+<p>Some of our providers, such as Google, Meta and the IP location services, may process data on servers outside India. Indian law allows this except to countries the Government of India restricts, and we don't transfer personal data to those countries.</p>
 </section>
 
 <section id="client-data">

@@ -517,12 +517,13 @@
 	// Nothing below runs until the visitor clicks "Accept" (partials/cookie-consent.blade.php).
 	// Then page views, sections reached, clicks, scroll depth and engaged time are sent in small
 	// batches to the site's own server (route "track" → app/Support/Tracking/RecordTracking.php)
-	// and shown in the admin panel under Visitors. Google tags switch to "granted" at the same time.
+	// and shown in the admin panel under Visitors. Google tags switch to "granted" and the Meta Pixel loads at the same time.
 	var tracker = (function () {
 		var box = $("#cookie-consent");
 		if (!box) return { event: function () {}, flush: function () {} };
 		var cookieName = box.dataset.cookie;
 		var endpoint = box.dataset.track;
+		var pixelId = box.dataset.metaPixel || ""; // config/site.php → meta_pixel_id
 		var active = false;
 		var started = false;
 		var queue = [];
@@ -578,8 +579,36 @@
 			fetch(endpoint, { method: "POST", body: body, headers: { "Content-Type": "application/json" }, credentials: "same-origin", keepalive: true }).catch(function () {});
 		}
 
+		/* Meta Pixel (Instagram and Facebook ads). Meta's script is not even downloaded before "Accept"; then it sends
+		   PageView, Lead when a lead form is sent and Contact when a phone, email or WhatsApp link is tapped.
+		   Choosing "Only essential" later revokes it. This is Meta's standard loader, written out. */
+		function metaPixel() {
+			if (!pixelId) return;
+			if (window.fbq) {
+				window.fbq("consent", "grant");
+				return;
+			}
+			var fbq = function () {
+				if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments);
+				else fbq.queue.push(arguments);
+			};
+			window.fbq = fbq;
+			if (!window._fbq) window._fbq = fbq;
+			fbq.push = fbq;
+			fbq.loaded = true;
+			fbq.version = "2.0";
+			fbq.queue = [];
+			var script = document.createElement("script");
+			script.async = true;
+			script.src = "https://connect.facebook.net/en_US/fbevents.js";
+			document.head.appendChild(script);
+			fbq("init", pixelId);
+			fbq("track", "PageView");
+		}
+
 		function start() {
 			active = true;
+			metaPixel();
 			if (started) return;
 			started = true;
 			event("page_view", document.title);
@@ -629,10 +658,13 @@
 					if (!el || box.contains(el)) return;
 					var href = el.getAttribute("href") || "";
 					var name = el.dataset.plan ? "Get a quote: " + el.dataset.plan : el.getAttribute("aria-label") || el.textContent.trim().replace(/\s+/g, " ");
+					var reachedOut = true; // phone, email or WhatsApp: a Meta Pixel "Contact"
 					if (/^tel:/.test(href)) name = "Phone: " + name;
 					else if (/^mailto:/.test(href)) name = "Email: " + name;
 					else if (/wa\.me|whatsapp/i.test(href)) name = "WhatsApp: " + name;
+					else reachedOut = false;
 					event("click", name || href);
+					if (reachedOut && active && window.fbq) window.fbq("track", "Contact");
 				},
 				true
 			);
@@ -669,7 +701,10 @@
 			box.hidden = true;
 			if (window.gtag) gtag("consent", "update", { analytics_storage: value, ad_storage: value, ad_user_data: value, ad_personalization: value });
 			if (value === "granted") start();
-			else active = false;
+			else {
+				active = false;
+				if (window.fbq) window.fbq("consent", "revoke");
+			}
 		}
 
 		$$("[data-consent]", box).forEach(function (btn) {
@@ -818,6 +853,8 @@
 					showStatus("success", "Thank you! Your request has been sent — our team will contact you shortly.");
 					// Google Ads conversion (gtag comes from partials/analytics.blade.php and is missing when tags are off)
 					if (form.dataset.conversion && window.gtag) gtag("event", "conversion", { send_to: form.dataset.conversion });
+					// Meta Pixel lead (window.fbq exists only after "Accept": tracker → metaPixel)
+					if (window.fbq) window.fbq("track", "Lead");
 				})
 				.catch(function () {
 					showStatus("error", "Sorry, something went wrong. Please try again or call us on " + form.dataset.phone + ".");

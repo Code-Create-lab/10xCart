@@ -50,4 +50,25 @@ class AnalyticsTagTest extends TestCase
         $response->assertOk();
         $response->assertDontSee('googletagmanager.com', false);
     }
+
+    public function test_cookie_banner_hands_the_meta_pixel_id_to_the_script_without_loading_meta(): void
+    {
+        config(['site.meta_pixel_id' => '123456789012345']);
+
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('data-meta-pixel="123456789012345"', false);
+        $response->assertDontSee('connect.facebook.net', false); // loaded by 10xcart.js only after "Accept"
+    }
+
+    public function test_meta_pixel_is_off_when_no_id_is_set(): void
+    {
+        config(['site.meta_pixel_id' => '']);
+
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertDontSee('data-meta-pixel', false);
+    }
 }
